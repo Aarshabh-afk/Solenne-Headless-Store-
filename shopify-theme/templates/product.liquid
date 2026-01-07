@@ -1,0 +1,105 @@
+{% layout 'theme' %}
+
+<div class="container" style="padding-top: 120px; padding-bottom: 80px;" class="fade-in">
+    <a href="{{ routes.root_url }}" style="cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #86868b; margin-bottom: 24px; text-decoration: none;">
+        <i class="ph ph-arrow-left"></i> Back to Shop
+    </a>
+
+    <div class="pdp-container">
+        <!-- Left: Image -->
+        <div class="pdp-image">
+            {% if product.featured_image %}
+                <img src="{{ product.featured_image | img_url: '800x800' }}" alt="{{ product.title }}">
+            {% else %}
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #86868b;">
+                    No Image Available
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right: Info -->
+        <div class="pdp-info">
+            <div class="category">{{ product.type | default: product.vendor }}</div>
+            <h1>{{ product.title }}</h1>
+            <div class="price">{{ product.price | money }}</div>
+            <p style="font-size: 18px; color: #424245; margin-bottom: 32px; line-height: 1.6;">
+                {{ product.description | strip_html | truncatewords: 30 }}
+            </p>
+
+            <!-- Product Form -->
+            <form action="/cart/add" method="post" enctype="multipart/form-data" class="product-form">
+                {% unless product.has_only_default_variant %}
+                    <div style="margin-bottom: 24px;">
+                        {% for option in product.options_with_values %}
+                            <label style="display: block; margin-bottom: 8px; font-size: 14px; font-weight: 600;">{{ option.name }}</label>
+                            <select name="id" class="variant-select" data-option-index="{{ forloop.index0 }}" style="width: 100%; padding: 12px; border: 1px solid #e5e5e7; border-radius: 8px; font-size: 16px; margin-bottom: 16px;">
+                                {% for variant in product.variants %}
+                                    {% if variant.available %}
+                                        <option value="{{ variant.id }}" {% if forloop.first %}selected{% endif %}>{{ variant.title }}</option>
+                                    {% endif %}
+                                {% endfor %}
+                            </select>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+                {% endunless %}
+
+                <!-- Quantity & CTA -->
+                <div style="display: flex; gap: 20px; margin-bottom: 32px;">
+                    <div class="quantity-selector">
+                        <button type="button" class="qty-btn" onclick="this.nextElementSibling.stepDown(); this.nextElementSibling.onchange();">-</button>
+                        <input type="number" name="quantity" class="qty-input" value="1" min="1" readonly>
+                        <button type="button" class="qty-btn" onclick="this.previousElementSibling.stepUp(); this.previousElementSibling.onchange();">+</button>
+                    </div>
+                    <button type="submit" class="cta-btn">Add to Cart</button>
+                </div>
+            </form>
+
+            <!-- Detailed Sections -->
+            {% if product.description != blank %}
+                <div class="desc-section">
+                    <h4 class="desc-title">Why This Product</h4>
+                    <div style="color: #424245;">
+                        {{ product.description }}
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if product.metafields.custom.features != blank %}
+                <div class="desc-section" style="border: none; padding-top: 0;">
+                    <h4 class="desc-title">What Makes It Special</h4>
+                    <ul class="feature-list">
+                        {% assign features = product.metafields.custom.features | split: ',' %}
+                        {% for feature in features %}
+                            <li>{{ feature | strip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    // Update variant selection and price
+    document.querySelectorAll('.variant-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const variantId = this.value;
+            fetch('/products/{{ product.handle }}.js')
+                .then(r => r.json())
+                .then(product => {
+                    const variant = product.variants.find(v => v.id == parseInt(variantId));
+                    if (variant) {
+                        const priceElement = document.querySelector('.pdp-info .price');
+                        if (priceElement) {
+                            priceElement.textContent = new Intl.NumberFormat('en-US', {
+                                style: 'currency',
+                                currency: 'USD'
+                            }).format(variant.price / 100);
+                        }
+                    }
+                });
+        });
+    });
+</script>

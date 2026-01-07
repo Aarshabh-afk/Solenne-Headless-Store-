@@ -1,0 +1,17 @@
+<div class="product-card" style="background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.04); cursor: pointer; height: 100%; display: flex; flex-direction: column;">
+    <a href="{{ product.url }}" style="text-decoration: none; color: inherit;">
+        <div class="card-img-wrapper">
+            {% if product.featured_image %}
+                <img src="{{ product.featured_image | img_url: '600x600' }}" alt="{{ product.title }}" class="card-img" loading="lazy">
+            {% else %}
+                <div style="width: 100%; height: 100%; background: #f9f9f9; display: flex; align-items: center; justify-content: center; color: #86868b;">
+                    No Image
+                </div>
+            {% endif %}
+        </div>
+        <div style="padding: 24px; text-align: center;">
+            <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 4px;">{{ product.title }}</h3>
+            <p style="font-size: 14px;">{{ product.price | money }}</p>
+        </div>
+    </a>
+</div>

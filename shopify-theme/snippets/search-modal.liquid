@@ -1,0 +1,21 @@
+<div class="search-modal" style="position: fixed; inset: 0; z-index: 2000; display: none; align-items: flex-start; justify-content: center; padding-top: 100px; background: rgba(0,0,0,0.2);">
+    <div class="glass-overlay" style="width: 600px; padding: 20px; border-radius: 20px; display: flex; align-items: center; gap: 16px; animation: scaleIn 0.3s ease-out;">
+        <i class="ph ph-magnifying-glass" style="font-size: 24px; color: #888;"></i>
+        <form action="{{ routes.search_url }}" method="get" style="flex: 1;">
+            <input 
+                type="text" 
+                name="q" 
+                placeholder="Search products..." 
+                style="border: none; background: transparent; font-size: 20px; width: 100%; outline: none; color: #1d1d1f;"
+                autofocus
+            />
+        </form>
+        <button class="search-close" style="font-size: 12px; font-weight: 600; cursor: pointer; color: #555; background: none; border: none; padding: 0;">ESC</button>
+    </div>
+</div>
+
+<style>
+    .search-modal.active {
+        display: flex;
+    }
+</style>

@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOLENNE | Luxury Redefined</title>
+    
+    <!-- REACT & BABEL -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- FRAMER MOTION -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+    <!-- PHOSPHOR ICONS -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <style>
+        /* --- STYLES --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+            /* BACKGROUND: Subtle, lower opacity */
+            background: linear-gradient(180deg, 
+                rgba(240, 244, 255, 0.3) 0%, 
+                rgba(255, 251, 240, 0.3) 40%, 
+                rgba(255, 240, 245, 0.3) 80%, 
+                rgba(255, 244, 230, 0.3) 100%);
+            background-attachment: fixed;
+            color: #1d1d1f;
+            overflow-x: hidden;
+            /* FIXED: Removed overflow: hidden here to prevent layout stacking issues */
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Hero Shimmer Text */
+        .text-shimmer {
+            background: linear-gradient(
+                90deg, 
+                #4facfe 0%, 
+                #f6d365 25%, 
+                #ff9a9e 50%, 
+                #f6d365 75%, 
+                #4facfe 100%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 8s linear infinite;
+        }
+
+        /* Slower Shimmer for Categories Heading */
+        .text-shimmer-slow {
+            background: linear-gradient(
+                90deg, 
+                #4facfe 0%, 
+                #f6d365 25%, 
+                #ff9a9e 50%, 
+                #f6d365 75%, 
+                #4facfe 100%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmer 15s linear infinite;
+        }
+
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .glass-overlay {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+        }
+
+        /* Utilities */
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px; }
+        
+        h1, h2, h3, h4 { letter-spacing: -0.02em; margin: 0; }
+        h1 { font-size: 56px; font-weight: 700; }
+        h2 { font-size: 24px; font-weight: 600; }
+        p { line-height: 1.6; }
+        label { font-size: 13px; color: #555; font-weight: 500; display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+        
+        /* Input Styling */
+        input[type="checkbox"], input[type="radio"] {
+            accent-color: #1d1d1f;
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Card Styles */
+        .card-img-wrapper {
+            height: 280px;
+            position: relative;
+            overflow: hidden;
+            background: '#fff';
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-img {
+            max-width: 85%;
+            max-height: 85%;
+            object-fit: contain;
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* --- PDP STYLES --- */
+        .pdp-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-top: 40px;
+        }
+        .pdp-image {
+            background: #fff;
+            border-radius: 24px;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.04);
+        }
+        .pdp-image img {
+            max-width: 80%;
+            max-height: 80%;
+            object-fit: contain;
+        }
+        .pdp-info h1 { font-size: 36px; margin-bottom: 8px; }
+        .pdp-info .category { color: #86868b; font-size: 14px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; }
+        .pdp-info .price { font-size: 28px; font-weight: 600; margin-bottom: 24px; }
+        
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .qty-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f5f5f7;
+            border: none;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .qty-btn:hover { background: #e5e5e7; }
+        .qty-input {
+            width: 40px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            background: transparent;
+        }
+
+        .cta-btn {
+            width: 100%;
+            padding: 18px;
+            background: #1d1d1f;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+
+        .desc-section { margin-top: 40px; padding-top: 40px; border-top: 1px solid rgba(0,0,0,0.05); }
+        .desc-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+        .feature-list { list-style: none; padding: 0; margin-bottom: 32px; }
+        .feature-list li {
+            padding-left: 24px;
+            position: relative;
+            margin-bottom: 12px;
+            color: #424245;
+            line-height: 1.5;
+        }
+        .feature-list li::before {
+            content: "•";
+            color: #f6d365;
+            position: absolute;
+            left: 0;
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        /* --- CART PAGE STYLES --- */
+        .cart-container {
+            padding-top: 120px;
+            padding-bottom: 100px;
+        }
+        .cart-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 60px;
+        }
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            background: #fff;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+        .cart-item-img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: #f9f9f9;
+        }
+        .cart-item-details {
+            flex: 1;
+        }
+        .cart-item-title { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .cart-item-price { color: #86868b; font-size: 14px; }
+        .cart-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .remove-btn {
+            background: none;
+            border: none;
+            color: #ff3b30;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s;
+        }
+        .remove-btn:hover { opacity: 0.7; }
+        
+        .cart-summary {
+            background: #fff;
+            padding: 32px;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            color: #424245;
+            font-size: 14px;
+        }
+        .summary-row.total {
+            border-top: 1px solid #eee;
+            padding-top: 16px;
+            margin-top: 16px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #1d1d1f;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 80px 0;
+            color: #86868b;
+        }
+        .empty-cart h2 { font-size: 24px; color: #1d1d1f; margin-bottom: 12px; }
+
+        /* CRITICAL STYLE FIX FOR HEADER ICONS */
+        .header-icons {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 9999; /* Ensures header icons are always on top */
+            pointer-events: auto;
+            visibility: visible;
+            flex-shrink: 0; /* Prevent icons container from being squeezed */
+            white-space: nowrap; /* Prevent icon text from wrapping */
+        }
+        
+        .header-icon {
+            cursor: pointer;
+            font-size: 20px;
+            color: #1d1d1f;
+            opacity: 1;
+            transition: opacity 0.2s;
+        }
+        
+        .header-icon:hover {
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .pdp-container { grid-template-columns: 1fr; gap: 32px; }
+            .pdp-image { height: 350px; }
+            .cart-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // ======================================================
+        // GODSTORE: SMART SHOPIFY HEADLESS STOREFRONT
+        // Features: Currency conversion, Smart categories, Auto content
+        // ======================================================
+
+        // --- CURRENCY SYSTEM (INLINE) ---
+        const CACHE_KEY = 'fx_rates_cache';
+        const CURRENCY_KEY = 'user_currency';
+        const CONSENT_KEY = 'cookie_consent';
+        const CACHE_DURATION = 8 * 60 * 60 * 1000; // 8 hours
+
+        const COUNTRY_CURRENCY_MAP = {
+          IN: 'INR', GB: 'GBP', DE: 'EUR', FR: 'EUR', IT: 'EUR', ES: 'EUR', NL: 'EUR',
+          BE: 'EUR', AT: 'EUR', CH: 'CHF', SE: 'SEK', NO: 'NOK', DK: 'DKK', PL: 'PLN',
+          CZ: 'CZK', AU: 'AUD', CA: 'CAD', JP: 'JPY', SG: 'SGD', HK: 'HKD', CN: 'CNY',
+          BR: 'BRL', MX: 'MXN', AE: 'AED', SA: 'SAR', ZA: 'ZAR', US: 'USD',
+        };
+
+        const CURRENCY_SYMBOLS = {
+          USD: '$', EUR: '€', GBP: '£', INR: '₹', JPY: '¥', CAD: 'C$', AUD: 'A$',
+          CHF: 'Fr', SEK: 'kr', NOK: 'kr', DKK: 'kr', PLN: 'zł', CZK: 'Kč', SGD: 'S$',
+          HKD: 'HK$', CNY: '¥', BRL: 'R$', MXN: '$', AED: 'د.إ', SAR: 'ر.س', ZAR: 'R',
+        };
+
+        const CurrencySystem = {
+          async getFXRates() {
+            const cached = this.getCachedRates();
+            if (cached) { console.log('💾 Using cached FX rates'); return cached; }
+            try {
+              console.log('🔄 Fetching fresh FX rates from exchangerate-api.com...');
+              const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD', { headers: { 'Accept': 'application/json' } });
+              if (!response.ok) throw new Error(`HTTP ${response.status}`);
+              const data = await response.json();
+              const rates = data.rates;
+              localStorage.setItem(CACHE_KEY, JSON.stringify({ rates, timestamp: Date.now() }));
+              console.log('✅ FX rates cached (valid for 8 hours)');
+              return rates;
+            } catch (error) {
+              console.warn('⚠️ FX API error:', error.message);
+              return this.getDefaultRates();
+            }
+          },
+          getCachedRates() {
+            try {
+              const cached = localStorage.getItem(CACHE_KEY);
+              if (!cached) return null;
+              const { rates, timestamp } = JSON.parse(cached);
+              if (Date.now() - timestamp > CACHE_DURATION) { localStorage.removeItem(CACHE_KEY); return null; }
+              return rates;
+            } catch (e) { console.warn('Cache read error:', e.message); return null; }
+          },
+          getDefaultRates() {
+            return { USD: 1, EUR: 0.92, GBP: 0.79, INR: 83.5, JPY: 149.5, CAD: 1.36, AUD: 1.54, CHF: 0.88, SEK: 10.5, NOK: 10.8, DKK: 6.85, PLN: 4.0, CZK: 23.0, SGD: 1.35, HKD: 7.8, CNY: 7.2, BRL: 4.97, MXN: 16.9, AED: 3.67, SAR: 3.75, ZAR: 18.5 };
+          },
+                    async detectUserCurrency() {
+                        // Use ipapi.co first, then navigator.language, then USD
+                        function mapCountryToCurrency(countryCode) {
+                            if (!countryCode) return 'USD';
+                            const cc = countryCode.toUpperCase();
+                            const EU_COUNTRIES = new Set(['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES']);
+                            if (cc === 'IN') return 'INR';
+                            if (cc === 'US') return 'USD';
+                            if (cc === 'GB') return 'GBP';
+                            if (EU_COUNTRIES.has(cc) || cc === 'EU') return 'EUR';
+                            if (cc === 'AE') return 'AED';
+                            if (cc === 'CA') return 'CAD';
+                            if (cc === 'AU') return 'AUD';
+                            if (cc === 'JP') return 'JPY';
+                            return 'USD';
+                        }
+
+                        try {
+                            console.log('🌍 Detecting user location (ipapi.co)...');
+                            const response = await fetch('https://ipapi.co/json/', { headers: { 'Accept': 'application/json' } });
+                            if (response && response.ok) {
+                                const data = await response.json();
+                                const countryCode = (data && (data.country_code || data.country)) ? (data.country_code || data.country) : null;
+                                if (countryCode) {
+                                    const mapped = mapCountryToCurrency(countryCode);
+                                    console.log(`Country detected: ${countryCode}`);
+                                    console.log(`Currency set to: ${mapped}`);
+                                    return mapped;
+                                }
+                            }
+                        } catch (err) {
+                            console.warn('⚠️ IP detection failed:', err && err.message ? err.message : err);
+                        }
+
+                        try {
+                            const lang = (navigator.language || navigator.userLanguage || 'en-US');
+                            const parts = lang.split('-');
+                            const region = parts[1] ? parts[1].toUpperCase() : null;
+                            if (region) {
+                                const mapped = mapCountryToCurrency(region);
+                                console.log(`Country detected via navigator.language: ${region}`);
+                                console.log(`Currency set to: ${mapped}`);
+                                return mapped;
+                            }
+                        } catch (e) {}
+
+                        console.log('Country detected: (unknown)');
+                        console.log('Currency set to: USD');
+                        return 'USD';
+                    },
+          convertPrice(usdPrice, targetCurrency, rates) {
+            if (!rates[targetCurrency]) return usdPrice;
+            return (usdPrice * rates[targetCurrency]).toFixed(2);
+          },
+                    formatPrice(amount, currency) {
+                        const value = typeof amount === 'string' ? Number(amount) : amount;
+                        // Basic locale map; navigator.language fallback ensures region-aware formatting
+                        const LOCALES = {
+                            USD: 'en-US', EUR: 'de-DE', GBP: 'en-GB', INR: 'en-IN', JPY: 'ja-JP',
+                            CAD: 'en-CA', AUD: 'en-AU', CHF: 'de-CH', SEK: 'sv-SE', NOK: 'nb-NO',
+                            DKK: 'da-DK', PLN: 'pl-PL', CZK: 'cs-CZ', SGD: 'en-SG', HKD: 'zh-HK',
+                            CNY: 'zh-CN', BRL: 'pt-BR', MXN: 'es-MX', AED: 'ar-AE', SAR: 'ar-SA', ZAR: 'en-ZA',
+                        };
+                        const locale = LOCALES[currency] || navigator.language || 'en-US';
+                        try {
+                            return new Intl.NumberFormat(locale, { style: 'currency', currency: currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value);
+                        } catch (e) {
+                            const symbol = CURRENCY_SYMBOLS[currency] || currency;
+                            const formatted = (Math.round((value + Number.EPSILON) * 100) / 100).toFixed(2);
+                            if (['INR', 'JPY', 'CNY', 'PLN', 'CZK', 'SEK', 'NOK', 'DKK', 'ZAR'].includes(currency)) {
+                                return `${formatted} ${symbol}`;
+                            }
+                            return `${symbol}${formatted}`;
+                        }
+                    },
+
+                    detectCurrencyFromNavigator() {
+                        try {
+                            const lang = navigator.language || navigator.userLanguage || 'en-US';
+                            const parts = lang.split('-');
+                            const region = parts[1] ? parts[1].toUpperCase() : null;
+                            if (region && COUNTRY_CURRENCY_MAP[region]) return COUNTRY_CURRENCY_MAP[region];
+                            const languageOnly = parts[0].toLowerCase();
+                            if (languageOnly === 'en') return 'USD';
+                            if (languageOnly === 'fr' || languageOnly === 'de' || languageOnly === 'es' || languageOnly === 'it') return 'EUR';
+                            if (languageOnly === 'ja') return 'JPY';
+                            if (languageOnly === 'zh') return 'CNY';
+                            return 'USD';
+                        } catch (e) { return 'USD'; }
+                    },
+          async getUserCurrency() {
+            const stored = localStorage.getItem(CURRENCY_KEY);
+            if (stored) { console.log(`🎯 Using stored currency: ${stored}`); return stored; }
+            const hasConsent = localStorage.getItem(CONSENT_KEY) === 'true';
+            if (!hasConsent) { console.log('🚫 No cookie consent, defaulting to USD'); return 'USD'; }
+            const detected = await this.detectUserCurrency();
+            return detected;
+          },
+          setCurrency(currency) { localStorage.setItem(CURRENCY_KEY, currency); console.log(`💾 Currency set to: ${currency}`); },
+          acceptCookies() { localStorage.setItem(CONSENT_KEY, 'true'); console.log('✅ Cookies accepted'); console.log('Cookies accepted'); },
+          rejectCookies() { localStorage.setItem(CONSENT_KEY, 'false'); localStorage.setItem(CURRENCY_KEY, 'USD'); console.log('❌ Cookies rejected, locked to USD'); },
+          hasCookieDecision() { return localStorage.getItem(CONSENT_KEY) !== null; },
+          getAvailableCurrencies() { return Object.keys(CURRENCY_SYMBOLS).sort(); },
+        };
+
+        // --- PRODUCT CONTENT GENERATOR (INLINE) ---
+        const PRODUCT_TEMPLATES = {
+          lamp: { 
+            features: ['Hand-blown or precision-cast artisanal construction', 'Adjustable lighting intensity for any mood', 'Premium sustainably sourced materials', 'Integrated dimmer for ambience control'], 
+            special: 'Lighting sets the tone for how a room feels. This lamp doesn\'t just illuminate—it creates atmosphere. The craftsman-quality construction ensures it becomes more beautiful with age, while the adjustable warmth lets you transform any space from intimate gathering to focused work. Designed to be noticed by those who appreciate it, invisible to everyone else.' 
+          },
+          watch: { 
+            features: ['Mechanical precision with Swiss-level accuracy', 'Sapphire crystal protects against daily wear', 'Water-resistant to 50m for versatile living', 'Whisper-quiet movement, legendary durability'], 
+            special: 'A watch is the only luxury item you wear every day. This one honors that responsibility. Every component—from the movement to the case—was chosen for both function and the emotional resonance of knowing something is profoundly well-made. The weight on your wrist reminds you of quality with each moment.' 
+          },
+          shoe: { 
+            features: ['Hand-stitched construction with premium leather uppers', 'Contoured footbed engineered for all-day comfort', 'Sole designed to flex naturally with your stride', 'Versatile enough for boardroom to weekend escape'], 
+            special: 'Comfort isn\'t negotiable. The sole absorbs impact while the leather molds to your foot, creating a second skin within hours. Materials were sourced for durability—these shoes get better looking the more you wear them. Crafted for those who respect their time too much for uncomfortable footwear.' 
+          },
+          bag: { 
+            features: ['Hand-stitched or precision construction with full-grain leather', 'Reinforced compartments organized for modern living', 'Leather ages beautifully, developing rich patina', 'Lifetime craftsmanship warranty'], 
+            special: 'The best luxury item is one you carry. This bag is designed to be with you through transitions, travels, and transformations. The leather grows softer and richer with age, developing character and stories. It\'s not just functional—it\'s a statement that you invest in things made to last, not to be replaced.' 
+          },
+          scarf: { 
+            features: ['Natural fiber blend for supreme softness', 'Hand-finished edges with precision seaming', 'Optimal weight for layering in any season', 'Hypoallergenic and ethically sourced'], 
+            special: 'A scarf is an act of self-care wrapped around your shoulders. This one brings substantial warmth despite its feather-light touch. The weave is perfectly engineered to drape without clinging, making it the versatile bridge piece between seasons. Wear it as a statement or let it whisper your taste to those who notice.' 
+          },
+          sunglasses: { 
+            features: ['UV400 lenses shield against full spectrum damage', 'Handcrafted frames with precise hinge engineering', 'Anti-reflective coating for clarity and protection', 'Optical precision that actual glasses-wearers demand'], 
+            special: 'Sunglasses are protection you wear with intention. These aren\'t just tinted; the optics are precision-calibrated for absolute clarity. The frame is engineered to sit comfortably for hours while its timeless design means you\'ll reach for them year after year. Function and form in perfect balance.' 
+          },
+          home: { 
+            features: ['Handcrafted using traditional artisanal methods', 'Sustainably sourced premium natural materials', 'Design that complements any interior aesthetic', 'Investment-quality piece for lifelong use'], 
+            special: 'The best home décor is invisible until you look for it. This piece works because it\'s genuinely beautiful, crafted with restraint, and made from materials that improve with time. It becomes a background character in your daily life—enhancing how your space feels without demanding attention. Quiet luxury for spaces you actually live in.' 
+          },
+          fashion: { 
+            features: ['Premium fabrics selected for durability and drape', 'Precision tailoring visible only in how it fits', 'Versatile design works across seasons and occasions', 'Crafted with ethical production standards'], 
+            special: 'True luxury whispers. This piece isn\'t about labels or logos—it\'s about the confidence that comes from knowing every element is perfect. The fabric choice, the cut, the stitching—all invisible to most, but felt by you. It\'s an investment in yourself, designed for the person who dresses intentionally.' 
+          },
+        };
+
+        const ProductContent = {
+          inferProductType(product) {
+            const text = `${product.name} ${product.category} ${(product.tags || []).join(' ')}`.toLowerCase();
+            if (text.includes('lamp') || text.includes('light')) return 'lamp';
+            if (text.includes('watch')) return 'watch';
+            if (text.includes('shoe') || text.includes('sneaker') || text.includes('boot')) return 'shoe';
+            if (text.includes('bag') || text.includes('tote') || text.includes('backpack') || text.includes('handbag')) return 'bag';
+            if (text.includes('scarf')) return 'scarf';
+            if (text.includes('sunglasses') || text.includes('glasses')) return 'sunglasses';
+            if (text.includes('home') || text.includes('decor')) return 'home';
+            return 'fashion';
+          },
+          generateProductContent(product) {
+            const type = this.inferProductType(product);
+            const template = PRODUCT_TEMPLATES[type] || PRODUCT_TEMPLATES.fashion;
+            return { features: template.features, special: template.special, type };
+          },
+          enrichProduct(product) {
+            const enriched = { ...product };
+            if (!enriched.features || enriched.features.length === 0) {
+              const gen = this.generateProductContent(product);
+              enriched.features = gen.features;
+              enriched.productType = gen.type;
+            }
+            if (!enriched.special) {
+              const gen = this.generateProductContent(product);
+              enriched.special = gen.special;
+            }
+            return enriched;
+          },
+          generateShortDesc(product) {
+            if (product.shortDesc) return product.shortDesc;
+            const type = this.inferProductType(product);
+            const adjectives = { lamp: 'Sculptural lighting that transforms ambient space', watch: 'Precision timepiece for the discerning collector', shoe: 'Premium footwear engineered for comfort', bag: 'Artisanal carry-all designed to age beautifully', scarf: 'Luxurious wrap that elevates any ensemble', sunglasses: 'UV-protected style reimagined with clarity', home: 'Thoughtfully designed piece for your sanctuary', fashion: 'Premium apparel reflecting understated luxury' };
+            return adjectives[type] || `Luxury ${type} crafted with meticulous attention to detail.`;
+          },
+        };
+
+        // --- CATEGORY SYSTEM (INLINE) ---
+        const CATEGORY_KEYWORDS = {
+          Home: ['lamp', 'light', 'vase', 'decor', 'furniture', 'home', 'plant', 'kitchen', 'bedding', 'rug'],
+          Fashion: ['shirt', 'pants', 'jacket', 'dress', 'coat', 'apparel', 'clothing', 'sweater', 'blouse'],
+          Shoes: ['shoe', 'sneaker', 'boot', 'sandal', 'loafer', 'pump', 'footwear'],
+          Bags: ['bag', 'tote', 'backpack', 'purse', 'handbag', 'clutch', 'wallet'],
+          Watches: ['watch', 'timepiece', 'chronograph', 'smartwatch'],
+          Accessories: ['scarf', 'hat', 'belt', 'glove', 'sunglasses', 'glasses', 'tie'],
+        };
+
+        const CategorySystem = {
+          autoAssignCategory(product) {
+            const text = `${product.name} ${product.category || ''} ${(product.tags || []).join(' ')}`.toLowerCase();
+            const matches = {};
+            for (const [cat, kws] of Object.entries(CATEGORY_KEYWORDS)) {
+              const cnt = kws.filter(k => text.includes(k)).length;
+              if (cnt > 0) matches[cat] = cnt;
+            }
+            if (Object.keys(matches).length > 0) {
+              const top = Object.entries(matches).sort((a, b) => b[1] - a[1])[0][0];
+              console.log(`📁 Auto-assigned "${product.name}" → ${top}`);
+              return top;
+            }
+            if (product.category && product.category !== 'Shopify Product') return product.category;
+            return 'Fashion';
+          },
+          assignCategories(products) {
+            return products.map(p => ({ ...p, category: this.autoAssignCategory(p) }));
+          },
+          getAvailableCategories() { return ['Watches', 'Shoes', 'Bags', 'Accessories', 'Fashion', 'Home']; },
+        };
+
+        // --- PRODUCT SECTIONS (INLINE) ---
+        const ProductSections = {
+          getBestSelling(products, limit = 4) {
+            if (!products || products.length === 0) return [];
+            const tagged = products.filter(p => p.tags?.includes('bestseller'));
+            if (tagged.length > 0) { console.log(`⭐ Found ${tagged.length} bestseller-tagged products`); return tagged.slice(0, limit); }
+            console.log('💡 Using heuristic for best sellers (high price + variety)');
+            return [...products].sort((a, b) => b.price - a.price).slice(0, limit);
+          },
+          getTrendingNow(products, limit = 4) {
+            if (!products || products.length === 0) return [];
+            const tagged = products.filter(p => p.tags?.includes('trending'));
+            if (tagged.length > 0) { console.log(`🔥 Found ${tagged.length} trending-tagged products`); return tagged.slice(0, limit); }
+            console.log('💡 Using heuristic for trending (recent additions)');
+            return [...products].reverse().slice(0, limit);
+          },
+          getNewArrivals(products, limit = 4) {
+            if (!products || products.length === 0) return [];
+            const tagged = products.filter(p => p.tags?.includes('new'));
+            if (tagged.length > 0) { console.log(`🆕 Found ${tagged.length} new-tagged products`); return tagged.slice(0, limit); }
+            console.log('💡 Using heuristic for new arrivals (latest created)');
+            return [...products].reverse().slice(0, limit);
+          },
+          populateSections(products) {
+            if (!products || products.length === 0) { return { bestSelling: [], trendingNow: [], newArrivals: [] }; }
+            const bestSelling = this.getBestSelling(products, 4);
+            const bestSellingIds = new Set(bestSelling.map(p => p.id));
+            const poolForTrending = products.filter(p => !bestSellingIds.has(p.id));
+            const trendingNow = this.getTrendingNow(poolForTrending, 4);
+            const trendingIds = new Set(trendingNow.map(p => p.id));
+            const poolForNew = poolForTrending.filter(p => !trendingIds.has(p.id));
+            const newArrivals = this.getNewArrivals(poolForNew, 4);
+            console.log(`📊 Sections populated: ${bestSelling.length} bestsellers, ${trendingNow.length} trending, ${newArrivals.length} new`);
+            return { bestSelling, trendingNow, newArrivals };
+          },
+        };
+
+        // --- SHOPIFY INTEGRATION (Browser-only, PUBLIC token embedded) ---
+        const SHOPIFY_DOMAIN = 'solenne-5197.myshopify.com';
+        const STOREFRONT_TOKEN = '04f32d6749d2fd24c5c242cf831290fd';
+        const API_VERSION = '2025-01';
+        const STOREFRONT_API_URL = `https://${SHOPIFY_DOMAIN}/api/${API_VERSION}/graphql.json`;
+
+        async function shopifyQuery(query, variables = {}) {
+            const res = await fetch(STOREFRONT_API_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Shopify-Storefront-Access-Token': STOREFRONT_TOKEN,
+                },
+                body: JSON.stringify({ query, variables }),
+            });
+
+            const json = await res.json();
+            if (!res.ok || json.errors) {
+                console.error('Shopify GraphQL error', json.errors || json);
+                throw new Error('Shopify GraphQL error');
+            }
+            return json.data;
+        }
+
+        const PRODUCTS_QUERY = `
+            query GetProducts($first: Int!) {
+                products(first: $first) {
+                    edges {
+                        node {
+                            id
+                            title
+                            handle
+                            featuredImage { url }
+                            priceRange { minVariantPrice { amount currencyCode } }
+                        }
+                    }
+                }
+            }
+        `;
+
+        const PRODUCT_BY_HANDLE_QUERY = `
+            query GetProductByHandle($handle: String!) {
+                productByHandle(handle: $handle) {
+                    id
+                    title
+                    handle
+                    description
+                    featuredImage { url }
+                    priceRange { minVariantPrice { amount currencyCode } }
+                }
+            }
+        `;
+
+        // Helper: Map Shopify product to internal format with enrichment
+        function mapShopifyProduct(node) {
+            const baseProduct = {
+                id: node.id,
+                name: node.title,
+                handle: node.handle,
+                price: parseFloat(node.priceRange?.minVariantPrice?.amount || 0),
+                image: node.featuredImage?.url || 'https://via.placeholder.com/300?text=No+Image',
+                category: 'Shopify Product',
+                tags: node.tags || [],
+                shortDesc: node.description?.substring(0, 150) || ProductContent.generateShortDesc({ name: node.title }),
+                features: [],
+                special: ''
+            };
+
+            // Auto-assign category
+            baseProduct.category = CategorySystem.autoAssignCategory(baseProduct);
+
+            // Enrich with generated content if missing
+            const enriched = ProductContent.enrichProduct(baseProduct);
+            enriched.shortDesc = enriched.shortDesc || ProductContent.generateShortDesc(enriched);
+
+            console.log(`✅ Product loaded: ${enriched.name} (${enriched.category})`);
+            return enriched;
+        }
+
+        // --- SETUP ---
+        const { useState, useEffect, useMemo, useRef } = React;
+        
+        // Defensive guard: wait for Framer Motion to be available
+        // The Framer Motion UMD build exports to window.FramerMotion, not window.Motion
+        let motion, AnimatePresence, useScroll, useTransform;
+        try {
+            const FramerMotion = window.FramerMotion || window.Motion || {};
+            motion = FramerMotion.motion || (() => null);
+            AnimatePresence = FramerMotion.AnimatePresence || (() => null);
+            useScroll = FramerMotion.useScroll || (() => ({}));
+            useTransform = FramerMotion.useTransform || (() => null);
+        } catch (e) {
+            console.warn('⚠️ Framer Motion not loaded, using fallbacks:', e.message);
+            motion = ({ children, ...props }) => <div {...props}>{children}</div>;
+            AnimatePresence = ({ children }) => <>{children}</>;
+            useScroll = () => ({});
+            useTransform = () => null;
+        }
+
+        // --- FALLBACK DATA (Used only if Shopify fetch fails) ---
+        const productsData = [
+            { 
+                id: 1, 
+                name: "Lumina White Sneakers", 
+                price: 180, 
+                category: "Shoes", 
+                tags: ["bestseller", "new"], 
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "A pristine fusion of comfort and high-fashion aesthetics for the modern urban explorer.",
+                features: ["Premium full-grain white leather upper", "Memory foam insole for all-day comfort", "Durable rubber sole with ergonomic grip"],
+                special: "The Lumia Sneaker is not just footwear; it's a statement of intent. We selected the highest grade of perforated leather to ensure breathability without compromising the stark, clean lines that define luxury minimalism. The sole is engineered to absorb city impact, making long strides feel effortless."
+            },
+            { 
+                id: 2, 
+                name: "Chronos Silver Watch", 
+                price: 299, 
+                category: "Watches", 
+                tags: ["trending"], 
+                image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Timeless elegance encased in brushed silver, capturing the essence of precision.",
+                features: ["Japanese quartz movement", "Sapphire crystal glass face", "Water-resistant up to 50m"],
+                special: "Unlike mass-produced alternatives, the Chronos features a case crafted from aerospace-grade brushed stainless steel. The minimalist dial reduces visual clutter, allowing the silver tones to catch the light naturally. It is designed for those who value time as the ultimate luxury."
+            },
+            { 
+                id: 3, 
+                name: "Noir Leather Tote", 
+                price: 450, 
+                category: "Bags", 
+                tags: ["bestseller"], 
+                image: "https://images.unsplash.com/photo-1591561954557-26941169b49e?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "The definitive carry-all, defined by structural integrity and supple, vegetable-tanned leather.",
+                features: ["Hand-stitched Italian leather handles", "Interior pocket with magnetic closure", "Reinforced base for shape retention"],
+                special: "Our Noir Tote rejects the flimsy construction of fast-fashion bags. The leather is treated to develop a unique patina over time, aging beautifully with you. The structure is rigid enough to stand on its own, yet soft enough to mold to your hand."
+            },
+            { 
+                id: 4, 
+                name: "Aether Minimal Lamp", 
+                price: 120, 
+                category: "Home", 
+                tags: ["trending"], 
+                // USER SPECIFIC IMAGE REPLACEMENT
+                image: "https://omsaihomedecors.com/wp-content/uploads/2023/09/c.jpg",
+                shortDesc: "A sculptural lighting piece that casts a warm, focused glow for serene interiors.",
+                features: ["Warm 3000K LED bulb included", "Matte ceramic base with textile cord", "Dimmer switch on base"],
+                special: "The Aether lamp was born from a desire to remove the 'visual noise' of modern fixtures. Its ceramic body is weighted for stability and finished in a tactile matte texture. The light temperature is calibrated to reduce eye strain while creating a cozy, intimate atmosphere."
+            },
+            { 
+                id: 5, 
+                name: "Silk Blend Scarf", 
+                price: 85, 
+                category: "Fashion", 
+                tags: [], 
+                image: "https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Whisper-light fabric that drapes effortlessly, offering warmth without bulk.",
+                features: ["70% Silk / 30% Cashmere blend", "Hand-rolled hems", "Hypoallergenic natural dyes"],
+                special: "We sourced a specific weave of mulberry silk blended with cashmere to create a scarf that feels like a second skin. The drape is liquid, moving with you rather than against you. It offers substantial warmth that defies its airy weight."
+            },
+            { 
+                id: 6, 
+                name: "Ceramic Vase Set", 
+                price: 65, 
+                category: "Home", 
+                tags: ["new"], 
+                image: "https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "An organic triad of earth tones designed to elevate botanical arrangements.",
+                features: ["Hand-thrown stoneware", "Three graduated sizes for styling variety", "Glazed interior for water resistance"],
+                special: "These vases celebrate the imperfections of handmade pottery. The subtle variations in glaze color make each set unique. They are not just containers, but artistic focal points designed to bring life to empty corners with or without flowers."
+            },
+            { 
+                id: 7, 
+                name: "Classic Aviator", 
+                price: 150, 
+                category: "Fashion", 
+                tags: ["bestseller"], 
+                image: "https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "An iconic silhouette reimagined with modern materials and polarized lenses.",
+                features: ["Polarized UV400 lenses", "Titanium alloy frame", "Adjustable silicone nose pads"],
+                special: "While the design pays homage to the golden age of aviation, the construction is strictly modern. The titanium frame makes them feather-light, ensuring you can wear them for hours without pressure points. The lenses provide clarity that brings colors to life."
+            },
+            { 
+                id: 8, 
+                name: "Urban Backpack", 
+                price: 210, 
+                category: "Bags", 
+                tags: [], 
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=600&q=80",
+                shortDesc: "Rugged durability meets city-ready aesthetics for the daily commuter.",
+                features: ["Water-repellent ballistic nylon", "Padded 15-inch laptop sleeve", "Anti-theft zippers"],
+                special: "We eliminated unnecessary pockets to focus on smart organization. The ballistic nylon outer shell shrugs off rain and abrasion, while the back panel features ergonomic air-mesh padding. It is a pack that respects your back as much as your belongings."
+            }
+        ];
+
+        const categoriesData = [
+            { name: "Home", image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80" },
+            { name: "Fashion", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=80" },
+            { name: "Shoes", image: "https://images.unsplash.com/photo-1460353581641-37baddab0fa2?auto=format&fit=crop&w=800&q=80" },
+            { name: "Bags", image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&w=800&q=80" },
+            { name: "Watches", image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80" }
+        ];
+
+        // --- COMPONENTS ---
+
+        const BackgroundEffects = () => {
+            const { scrollY } = useScroll();
+            const y1 = useTransform(scrollY, [0, 1000], [0, 150]);
+            const y2 = useTransform(scrollY, [0, 1000], [0, -100]);
+
+            return (
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', zIndex: -1, pointerEvents: 'none', overflow: 'hidden' }}>
+                    {/* Very low opacity for "whispered light" */}
+                    <motion.div 
+                        style={{ y: y1, position: 'absolute', top: '10%', right: '-10%', width: '600px', height: '600px', 
+                        background: 'radial-gradient(circle, rgba(246, 211, 101, 0.05) 0%, transparent 70%)', filter: 'blur(80px)' }} 
+                    />
+                    <motion.div 
+                        style={{ y: y2, position: 'absolute', bottom: '0', left: '-10%', width: '700px', height: '700px', 
+                        background: 'radial-gradient(circle, rgba(255, 154, 158, 0.04) 0%, transparent 70%)', filter: 'blur(90px)' }} 
+                    />
+                </div>
+            );
+        };
+
+        // --- NEW: COOKIE CONSENT BANNER ---
+        const CookieConsentBanner = () => {
+            const [isOpen, setIsOpen] = useState(false);
+
+            useEffect(() => {
+                // Show banner if user hasn't made a decision
+                try {
+                    // Check if localStorage has a prior decision
+                    const consentValue = typeof localStorage !== 'undefined' ? localStorage.getItem('cookie_consent') : null;
+                    const hasDecision = consentValue !== null;
+                    
+                    if (!hasDecision) {
+                        setIsOpen(true);
+                        console.log('🍪 Cookie banner showing (no prior decision found)');
+                    } else {
+                        console.log('🍪 Cookie decision exists:', consentValue);
+                    }
+                } catch (e) {
+                    console.warn('Cookie decision check error, showing banner:', e.message);
+                    setIsOpen(true);
+                }
+            }, []);
+
+            const handleAccept = async () => {
+                console.log('🍪 User accepted cookies');
+                // Step 1: Save consent
+                CurrencySystem.acceptCookies();
+                
+                try {
+                    // Step 2-3: Detect region using IP-based geolocation (most accurate)
+                    let detectedCurrency = 'USD';
+                    
+                    // Use the built-in detectUserCurrency() which queries IP API for country code
+                    if (typeof CurrencySystem !== 'undefined' && CurrencySystem.detectUserCurrency) {
+                        try {
+                            detectedCurrency = await CurrencySystem.detectUserCurrency();
+                            console.log(`✅ Currency detected from IP: ${detectedCurrency}`);
+                        } catch (e) {
+                            console.warn('IP detection failed:', e.message);
+                            // Fallback to navigator.language
+                            if (navigator.language) {
+                                const lang = navigator.language.split('-');
+                                const region = lang[1] ? lang[1].toUpperCase() : null;
+                                if (region && COUNTRY_CURRENCY_MAP[region]) {
+                                    detectedCurrency = COUNTRY_CURRENCY_MAP[region];
+                                    console.log(`✅ Detected from navigator.language: ${region} → ${detectedCurrency}`);
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Step 4-6: Persist and update state immediately
+                    CurrencySystem.setCurrency(detectedCurrency);
+                    console.log(`💱 Currency set to: ${detectedCurrency}`);
+                    
+                    // Step 5: Notify app to re-render prices instantly (no page refresh)
+                    // Prefer direct callback if available (covers race where listener not attached yet)
+                    if (typeof window !== 'undefined' && typeof window.__currencyChange === 'function') {
+                        try {
+                            window.__currencyChange({ detail: detectedCurrency });
+                            console.log('🔔 currencyChanged callback invoked');
+                        } catch (e) {
+                            console.warn('Callback invocation failed, falling back to event dispatch:', e.message);
+                            window.dispatchEvent(new CustomEvent('currencyChanged', { detail: detectedCurrency }));
+                            console.log('🔔 currencyChanged event dispatched');
+                        }
+                    } else {
+                        window.dispatchEvent(new CustomEvent('currencyChanged', { detail: detectedCurrency }));
+                        console.log('🔔 currencyChanged event dispatched');
+                    }
+                } catch (e) {
+                    console.warn('⚠️ Currency detection failed:', e.message || e);
+                    // Still dispatch event with USD as fallback
+                    window.dispatchEvent(new CustomEvent('currencyChanged', { detail: 'USD' }));
+                }
+                
+                setIsOpen(false);
+            };
+
+            const handleReject = () => {
+                CurrencySystem.rejectCookies();
+                setIsOpen(false);
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <motion.div
+                    initial={{ opacity: 0, y: 50 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 50 }}
+                    style={{
+                        position: 'fixed',
+                        bottom: 24,
+                        left: 24,
+                        right: 24,
+                        maxWidth: 450,
+                        zIndex: 3000,
+                        background: 'rgba(255, 255, 255, 0.95)',
+                        backdropFilter: 'blur(25px)',
+                        border: '1px solid rgba(255, 255, 255, 0.6)',
+                        borderRadius: 20,
+                        padding: 24,
+                        boxShadow: '0 10px 40px rgba(0,0,0,0.08)',
+                    }}
+                >
+                    <p style={{ fontSize: 14, color: '#424245', marginBottom: 16, lineHeight: 1.5 }}>
+                        We use cookies to improve your shopping experience, show relevant pricing, and enhance site performance.
+                    </p>
+                    <div style={{ display: 'flex', gap: 12 }}>
+                        <button
+                            onClick={handleReject}
+                            style={{
+                                flex: 1,
+                                padding: '12px 16px',
+                                background: 'transparent',
+                                border: '1px solid #e5e5e7',
+                                borderRadius: 8,
+                                fontSize: 14,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                color: '#1d1d1f',
+                            }}
+                        >
+                            Reject
+                        </button>
+                        <button
+                            onClick={handleAccept}
+                            style={{
+                                flex: 1,
+                                padding: '12px 16px',
+                                background: '#1d1d1f',
+                                color: '#fff',
+                                border: 'none',
+                                borderRadius: 8,
+                                fontSize: 14,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                            }}
+                        >
+                            Accept
+                        </button>
+                        <a href="/cookies.html" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none', flex: 1 }}>
+                            <button style={{
+                                width: '100%',
+                                padding: '12px 16px',
+                                background: 'transparent',
+                                border: '1px solid #e5e5e7',
+                                borderRadius: 8,
+                                fontSize: 14,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                color: '#1d1d1f',
+                            }}>Learn more</button>
+                        </a>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // --- NEW: CURRENCY SELECTOR ---
+        const CurrencySelector = ({ currentCurrency, onCurrencyChange }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const currencies = CurrencySystem.getAvailableCurrencies();
+            const dropdownRef = useRef(null);
+
+            // Close dropdown when clicking outside
+            useEffect(() => {
+                const handleClickOutside = (e) => {
+                    if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                        setIsOpen(false);
+                    }
+                };
+                if (isOpen && typeof document !== 'undefined') {
+                    document.addEventListener('mousedown', handleClickOutside);
+                    return () => document.removeEventListener('mousedown', handleClickOutside);
+                }
+            }, [isOpen]);
+
+            return (
+                <div ref={dropdownRef} style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <button
+                        onClick={() => setIsOpen(!isOpen)}
+                        style={{
+                            background: 'rgba(255,255,255,0.4)',
+                            border: '1px solid rgba(255,255,255,0.3)',
+                            padding: '8px 12px',
+                            borderRadius: 8,
+                            fontSize: 13,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            color: '#1d1d1f',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            whiteSpace: 'nowrap',
+                        }}
+                    >
+                        {currentCurrency}
+                        <i className="ph ph-caret-down" style={{ fontSize: 12 }}></i>
+                    </button>
+
+                    {isOpen && (
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                            animate={{ opacity: 1, scale: 1, y: 0 }}
+                            exit={{ opacity: 0, scale: 0.95, y: -10 }}
+                            style={{
+                                position: 'absolute',
+                                top: 42,
+                                right: 0,
+                                width: 280,
+                                maxHeight: '60vh',
+                                overflowY: 'auto',
+                                boxSizing: 'border-box',
+                                background: 'rgba(255, 255, 255, 0.98)',
+                                border: '1px solid rgba(0,0,0,0.1)',
+                                borderRadius: 12,
+                                boxShadow: '0 10px 40px rgba(0,0,0,0.1)',
+                                zIndex: 1001,
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4, padding: 8 }}>
+                                {currencies.map((curr) => (
+                                    <button
+                                        key={curr}
+                                        onClick={() => {
+                                            onCurrencyChange(curr);
+                                            CurrencySystem.setCurrency(curr);
+                                            setIsOpen(false);
+                                        }}
+                                        style={{
+                                            padding: '10px 12px',
+                                            background: currentCurrency === curr ? '#1d1d1f' : 'transparent',
+                                            color: currentCurrency === curr ? '#fff' : '#1d1d1f',
+                                            border: 'none',
+                                            borderRadius: 8,
+                                            fontSize: 13,
+                                            fontWeight: currentCurrency === curr ? 600 : 500,
+                                            cursor: 'pointer',
+                                            transition: 'all 0.2s',
+                                        }}
+                                    >
+                                        {curr} {CURRENCY_SYMBOLS[curr]}
+                                    </button>
+                                ))}
+                            </div>
+                        </motion.div>
+                    )}
+                </div>
+            );
+        };
+
+        const SearchModal = ({ isOpen, onClose, onSearch }) => {
+            if (!isOpen) return null;
+            return (
+                <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: '100px', background: 'rgba(0,0,0,0.2)' }} onClick={onClose}>
+                    <motion.div 
+                        initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}
+                        className="glass-overlay" 
+                        style={{ width: 600, padding: 20, borderRadius: 20, display: 'flex', alignItems: 'center', gap: 16 }}
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <i className="ph ph-magnifying-glass" style={{ fontSize: 24, color: '#888' }}></i>
+                        <input 
+                            autoFocus
+                            type="text" 
+                            placeholder="Search products..." 
+                            style={{ border: 'none', background: 'transparent', fontSize: 20, width: '100%', outline: 'none', color: '#1d1d1f' }}
+                            onChange={(e) => onSearch(e.target.value)}
+                        />
+                        <button onClick={onClose} style={{ fontSize: 12, fontWeight: 600, cursor: 'pointer', color: '#555' }}>ESC</button>
+                    </motion.div>
+                </div>
+            );
+        };
+
+        const FilterPanel = ({ isOpen, onClose, filters, setFilters, categories }) => {
+            if (!isOpen) return null;
+
+            const toggleCategory = (cat) => {
+                const newCats = filters.categories.includes(cat)
+                    ? filters.categories.filter(c => c !== cat)
+                    : [...filters.categories, cat];
+                setFilters({ ...filters, categories: newCats });
+            };
+
+            return (
+                <div style={{ position: 'fixed', inset: 0, zIndex: 1999, pointerEvents: 'auto' }} onClick={onClose}>
+                    <motion.div 
+                        initial={{ opacity: 0, x: 50 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 50 }}
+                        className="glass-overlay"
+                        style={{ 
+                            position: 'absolute', top: 80, right: 40, width: 300, padding: 24, borderRadius: 24, boxShadow: '0 20px 50px rgba(0,0,0,0.1)', pointerEvents: 'auto' 
+                        }}
+                        onClick={e => e.stopPropagation()}
+                    >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                            <h3 style={{ fontSize: 16, fontWeight: 600 }}>Refine</h3>
+                            <button onClick={onClose} style={{ cursor: 'pointer', background: 'none', border: 'none' }}><i className="ph ph-x" style={{ fontSize: 20 }}></i></button>
+                        </div>
+
+                        {/* Categories Checkboxes */}
+                        <div style={{ marginBottom: 24 }}>
+                            <label style={{ marginBottom: 8, fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>Category</label>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {categories.map(cat => (
+                                    <label key={cat}>
+                                        <input 
+                                            type="checkbox" 
+                                            checked={filters.categories.includes(cat)}
+                                            onChange={() => toggleCategory(cat)}
+                                        />
+                                        {cat}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Price Radio */}
+                        <div style={{ marginBottom: 24 }}>
+                            <label style={{ marginBottom: 8, fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>Price</label>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {['All', 'Under $200', '$200 - $400', 'Over $400'].map(range => (
+                                    <label key={range}>
+                                        <input 
+                                            type="radio" 
+                                            name="price"
+                                            checked={filters.priceRange === range}
+                                            onChange={() => setFilters({ ...filters, priceRange: range })}
+                                        />
+                                        {range}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Sort Radio */}
+                        <div>
+                            <label style={{ marginBottom: 8, fontSize: 11, color: '#888', textTransform: 'uppercase', letterSpacing: 1 }}>Sort By</label>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                {['Default', 'Low → High', 'High → Low'].map(sort => (
+                                    <label key={sort}>
+                                        <input 
+                                            type="radio" 
+                                            name="sort"
+                                            checked={filters.sort === sort}
+                                            onChange={() => setFilters({ ...filters, sort })}
+                                        />
+                                        {sort}
+                                    </label>
+                                ))}
+                            </div>
+                        </div>
+                    </motion.div>
+                </div>
+            );
+        };
+
+        const Header = ({ setPage, currentPage, cartCount, setSearchQuery, setIsFilterOpen, currency, onCurrencyChange }) => {
+            const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+            return (
+                <>
+                    <motion.header 
+                        initial={{ y: -100 }} animate={{ y: 0 }}
+                        className="glass-panel"
+                        style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '64px', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 40px' }}
+                    >
+                        <div onClick={() => { setPage('shop'); window.scrollTo(0,0); }} className="text-shimmer" style={{ cursor: 'pointer', fontSize: 20, fontWeight: 700 }}>
+                            SOLENNE
+                        </div>
+
+                        <nav style={{ display: 'flex', gap: 32 }}>
+                            {['shop', 'categories', 'about'].map((page) => (
+                                <button key={page} onClick={() => { setPage(page); window.scrollTo(0,0); }} style={{ background: 'none', border: 'none', fontSize: 12, fontWeight: 600, textTransform: 'capitalize', color: currentPage === page ? '#1d1d1f' : '#86868b', cursor: 'pointer', letterSpacing: '0.5px' }}>
+                                    {page}
+                                </button>
+                            ))}
+                        </nav>
+
+                        {/* NEW STRUCTURE: Unified Flex Container for Header Icons */}
+                        <div className="header-icons">
+                            {/* 0. CURRENCY SELECTOR (NEW) */}
+                            <CurrencySelector currentCurrency={currency} onCurrencyChange={onCurrencyChange} />
+
+                            {/* 1. SEARCH ICON */}
+                            <div onClick={() => setIsSearchOpen(true)} className="header-icon">
+                                <i className="ph ph-magnifying-glass"></i>
+                            </div>
+
+                            {/* 2. FILTER ICON */}
+                            <div onClick={() => setIsFilterOpen(true)} className="header-icon">
+                                <i className="ph ph-funnel"></i>
+                            </div>
+
+                            {/* 3. BAG ICON */}
+                            <div onClick={() => setPage('cart')} className="header-icon">
+                                <i className="ph ph-shopping-bag"></i>
+                                <span style={{ fontSize: 12, fontWeight: 600 }}>Bag ({cartCount})</span>
+                            </div>
+                        </div>
+                    </motion.header>
+
+                    <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} onSearch={setSearchQuery} />
+                </>
+            );
+        };
+
+        const CategoryNav = ({ activeCategory, setCategory }) => {
+            const categories = ['All', 'Home', 'Fashion', 'Shoes', 'Bags', 'Watches'];
+            const iconMap = { 'All': 'squares-four', 'Home': 'house', 'Fashion': 't-shirt', 'Shoes': 'sneaker', 'Bags': 'handbag', 'Watches': 'clock' };
+
+            return (
+                <div style={{ overflowX: 'auto', padding: '20px 0', marginBottom: 10, display: 'flex', justifyContent: 'center' }}>
+                    <div style={{ display: 'flex', gap: 24 }}>
+                        {categories.map((cat) => (
+                            <motion.div
+                                key={cat}
+                                onClick={() => setCategory(cat)}
+                                whileHover={{ y: -5 }}
+                                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, cursor: 'pointer' }}
+                            >
+                                <motion.div 
+                                    whileHover={{ boxShadow: "0 0 20px rgba(255, 255, 255, 0.6)" }}
+                                    style={{
+                                        width: 64, height: 64, borderRadius: '50%',
+                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                        background: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(10px)',
+                                        border: '1px solid rgba(255,255,255,0.5)',
+                                        transition: 'all 0.3s ease'
+                                    }}
+                                >
+                                    <i className={`ph ph-${iconMap[cat]}`} style={{ fontSize: 28, color: activeCategory === cat ? '#1d1d1f' : '#555' }}></i>
+                                </motion.div>
+                                <span style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: 1, color: activeCategory === cat ? '#1d1d1f' : '#86868b' }}>{cat}</span>
+                            </motion.div>
+                        ))}
+                    </div>
+                </div>
+            );
+        };
+
+        const ProductCard = ({ product, onClick, currency, fxRates }) => {
+            const convertedPrice = fxRates ? CurrencySystem.convertPrice(product.price, currency, fxRates) : product.price;
+            const formattedPrice = CurrencySystem.formatPrice(convertedPrice, currency);
+
+            return (
+                <motion.div
+                    layout
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    whileHover={{ y: -10 }}
+                    transition={{ duration: 0.4 }}
+                    onClick={() => onClick(product)}
+                    style={{ 
+                        background: '#fff', borderRadius: 24, overflow: 'hidden', 
+                        boxShadow: '0 4px 24px rgba(0,0,0,0.04)', cursor: 'pointer',
+                        height: '100%', display: 'flex', flexDirection: 'column' 
+                    }}
+                >
+                    <div className="card-img-wrapper">
+                        <img src={product.image} alt={product.name} className="card-img" loading="lazy" />
+                    </div>
+                    <div style={{ padding: 24, textAlign: 'center' }}>
+                        <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>{product.name}</h3>
+                        <p style={{ fontSize: 14 }}>{formattedPrice}</p>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        const ProductSection = ({ title, products, onProductClick, currency, fxRates }) => (
+            <motion.div 
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.6 }}
+                style={{ marginTop: 80 }}
+            >
+                <h2 style={{ fontSize: 24, fontWeight: 600, marginBottom: 24, letterSpacing: -0.5 }}>{title}</h2>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 32 }}>
+                    {products.map(p => <ProductCard key={p.id} product={p} onClick={onProductClick} currency={currency} fxRates={fxRates} />)}
+                </div>
+            </motion.div>
+        );
+
+        // --- COMPONENT: PRODUCT DETAIL PAGE (PDP) ---
+        const ProductDetailPage = ({ product, onBack, addToCart, notFound, currency, fxRates }) => {
+            const [qty, setQty] = useState(1);
+
+            const convertedPrice = fxRates ? CurrencySystem.convertPrice(product.price, currency, fxRates) : product.price;
+            const formattedPrice = CurrencySystem.formatPrice(convertedPrice, currency);
+
+            const handleAdd = () => {
+                addToCart(product, qty);
+            };
+
+            if (notFound) {
+                return (
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: 20 }}
+                        className="container"
+                        style={{ paddingTop: 120, paddingBottom: 80, textAlign: 'center' }}
+                    >
+                        <div onClick={onBack} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: '#86868b', marginBottom: 40, justifyContent: 'center' }}>
+                            <i className="ph ph-arrow-left"></i> Back to Shop
+                        </div>
+                        <h1 style={{ fontSize: 36, marginBottom: 16 }}>Product Not Found</h1>
+                        <p style={{ color: '#86868b', fontSize: 16, marginBottom: 32 }}>This product is no longer available or has been removed.</p>
+                        <motion.button
+                            whileHover={{ scale: 1.05 }}
+                            className="cta-btn"
+                            style={{ display: 'inline-block', width: 'auto', padding: '16px 32px' }}
+                            onClick={onBack}
+                        >
+                            Browse All Products
+                        </motion.button>
+                    </motion.div>
+                );
+            }
+
+            if (!product) return null;
+
+            return (
+                <motion.div 
+                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 20 }}
+                    className="container"
+                    style={{ paddingTop: 120, paddingBottom: 80 }}
+                >
+                    {/* Breadcrumb / Back */}
+                    <div onClick={onBack} style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: '#86868b', marginBottom: 24 }}>
+                        <i className="ph ph-arrow-left"></i> Back to Shop
+                    </div>
+
+                    <div className="pdp-container">
+                        {/* Left: Image */}
+                        <div className="pdp-image">
+                            <img src={product.image} alt={product.name} />
+                        </div>
+
+                        {/* Right: Info */}
+                        <div className="pdp-info">
+                            <div className="category">{product.category}</div>
+                            <h1>{product.name}</h1>
+                            <div className="price">{formattedPrice}</div>
+                            {currency !== 'USD' && (
+                                <p style={{ fontSize: 12, color: '#86868b', marginBottom: 24 }}>Converted from USD using today's exchange rate</p>
+                            )}
+                            <p style={{ fontSize: 18, color: '#424245', marginBottom: 32, lineHeight: 1.6 }}>
+                                {product.shortDesc}
+                            </p>
+
+                            {/* Quantity & CTA */}
+                            <div style={{ display: 'flex', gap: 20, marginBottom: 32 }}>
+                                <div className="quantity-selector">
+                                    <button className="qty-btn" onClick={() => setQty(Math.max(1, qty - 1))}>-</button>
+                                    <input type="number" className="qty-input" value={qty} readOnly />
+                                    <button className="qty-btn" onClick={() => setQty(qty + 1)}>+</button>
+                                </div>
+                                <button className="cta-btn" onClick={handleAdd}>Add to Cart</button>
+                            </div>
+
+                            {/* Detailed Sections */}
+                            {product.features && product.features.length > 0 && (
+                                <div className="desc-section">
+                                    <h4 className="desc-title">Key Features</h4>
+                                    <ul className="feature-list">
+                                        {product.features.map((feat, idx) => <li key={idx}>{feat}</li>)}
+                                    </ul>
+                                </div>
+                            )}
+
+                            <div className="desc-section" style={{ border: 'none', paddingTop: 0 }}>
+                                <h4 className="desc-title">What Makes It Special</h4>
+                                <p style={{ color: '#424245' }}>{product.special}</p>
+                            </div>
+                        </div>
+                    </div>
+                </motion.div>
+            );
+        };
+
+        // --- NEW COMPONENT: CART PAGE ---
+        const CartPage = ({ cart, updateQty, removeFromCart, setPage, currency, fxRates }) => {
+            const subtotal = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
+            const convertedSubtotal = fxRates ? CurrencySystem.convertPrice(subtotal, currency, fxRates) : subtotal;
+            const tax = convertedSubtotal * 0.08; // 8% tax in converted currency
+            const total = parseFloat(convertedSubtotal) + parseFloat(tax);
+
+            const formatPrice = (amount) => CurrencySystem.formatPrice(amount, currency);
+
+            const getItemPrice = (item) => {
+                const converted = fxRates ? CurrencySystem.convertPrice(item.price, currency, fxRates) : item.price;
+                return formatPrice(converted);
+            };
+
+            if (cart.length === 0) {
+                return (
+                    <div className="container empty-cart">
+                        <motion.h2 
+                            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                        >
+                            Your bag is empty
+                        </motion.h2>
+                        <p>Discover our latest collections.</p>
+                        <motion.button 
+                            whileHover={{ scale: 1.05 }}
+                            className="cta-btn" 
+                            style={{ marginTop: 32, display: 'inline-block', width: 'auto', padding: '16px 32px' }}
+                            onClick={() => setPage('shop')}
+                        >
+                            Start Shopping
+                        </motion.button>
+                    </div>
+                );
+            }
+
+            return (
+                <div className="container cart-container">
+                    <motion.h1 
+                        initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                        style={{ fontSize: 36, fontWeight: 700, marginBottom: 40 }}
+                    >
+                        Your Bag
+                    </motion.h1>
+
+                    <div className="cart-grid">
+                        {/* Left: Items List */}
+                        <div>
+                            <AnimatePresence>
+                                {cart.map(item => (
+                                    <motion.div
+                                        key={item.id}
+                                        layout
+                                        initial={{ opacity: 0, x: -20 }}
+                                        animate={{ opacity: 1, x: 0 }}
+                                        exit={{ opacity: 0, x: 20, height: 0, marginBottom: 0 }}
+                                        transition={{ duration: 0.3, ease: "easeInOut" }}
+                                        className="cart-item"
+                                    >
+                                        <img src={item.image} alt={item.name} className="cart-item-img" />
+                                        <div className="cart-item-details">
+                                            <div className="cart-item-title">{item.name}</div>
+                                            <div className="cart-item-price">{getItemPrice(item)}</div>
+                                            <div className="cart-controls">
+                                                <button className="qty-btn" style={{ width: 28, height: 28, fontSize: 14 }} onClick={() => updateQty(item.id, item.qty - 1)}>-</button>
+                                                <span style={{ fontSize: 14, fontWeight: 600, minWidth: 20, textAlign: 'center' }}>{item.qty}</span>
+                                                <button className="qty-btn" style={{ width: 28, height: 28, fontSize: 14 }} onClick={() => updateQty(item.id, item.qty + 1)}>+</button>
+                                            </div>
+                                        </div>
+                                        <button className="remove-btn" onClick={() => removeFromCart(item.id)}>Remove</button>
+                                    </motion.div>
+                                ))}
+                            </AnimatePresence>
+                        </div>
+
+                        {/* Right: Summary */}
+                        <div className="cart-summary">
+                            <div className="summary-row">
+                                <span>Subtotal</span>
+                                <span>{formatPrice(convertedSubtotal)}</span>
+                            </div>
+                            <div className="summary-row">
+                                <span>Estimated Tax</span>
+                                <span>{formatPrice(tax)}</span>
+                            </div>
+                            <div className="summary-row total">
+                                <span>Total</span>
+                                <span>{formatPrice(total)}</span>
+                            </div>
+                            <motion.button
+                                whileHover={{ scale: 1.02 }}
+                                whileTap={{ scale: 0.98 }}
+                                className="cta-btn"
+                                style={{ marginTop: 24 }}
+                            >
+                                Checkout
+                            </motion.button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        // --- PAGES ---
+
+        const ShopPage = ({ searchQuery, filters, setFilters, globalCategoryFilter, onProductClick, shopProducts, currency, fxRates }) => {
+            const [category, setCategory] = useState(globalCategoryFilter || 'All');
+            
+            // Syncing global filter state
+            useEffect(() => {
+                if (globalCategoryFilter && globalCategoryFilter !== 'All') {
+                    setFilters(prev => ({ ...prev, categories: [globalCategoryFilter] }));
+                    setCategory(globalCategoryFilter);
+                }
+            }, [globalCategoryFilter]);
+
+            // FILTERING LOGIC
+            const filteredProducts = useMemo(() => {
+                let res = (shopProducts && shopProducts.length > 0) ? shopProducts : productsData;
+                if (searchQuery) {
+                    const lowerQ = searchQuery.toLowerCase();
+                    res = res.filter(p => p.name.toLowerCase().includes(lowerQ));
+                }
+                const activeCatList = category !== 'All' ? [category] : filters.categories;
+                if (activeCatList.length > 0) {
+                    res = res.filter(p => activeCatList.includes(p.category));
+                }
+                if (filters.priceRange === 'Under $200') {
+                    res = res.filter(p => p.price < 200);
+                } else if (filters.priceRange === '$200 - $400') {
+                    res = res.filter(p => p.price >= 200 && p.price <= 400);
+                } else if (filters.priceRange === 'Over $400') {
+                    res = res.filter(p => p.price > 400);
+                }
+                if (filters.sort === 'Low → High') {
+                    res.sort((a, b) => a.price - b.price);
+                } else if (filters.sort === 'High → Low') {
+                    res.sort((a, b) => b.price - a.price);
+                }
+                return res;
+            }, [searchQuery, category, filters]);
+
+            const isFiltering = searchQuery !== '' || category !== 'All' || filters.priceRange !== 'All' || filters.categories.length > 0 || filters.sort !== 'Default';
+
+            // Get all products for sections
+            const allProducts = (shopProducts && shopProducts.length > 0) ? shopProducts : productsData;
+            const sections = ProductSections.populateSections(allProducts);
+
+            return (
+                <div style={{ paddingTop: 100, paddingBottom: 100 }}>
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} style={{ textAlign: 'center', marginBottom: 60 }}>
+                        <h1 className="text-shimmer" style={{ fontSize: 56, fontWeight: 700, letterSpacing: -1, margin: 0 }}>SOLENNE</h1>
+                        <p style={{ color: '#86868b', marginTop: 16, fontSize: 18 }}>Curated luxury for modern minimalist.</p>
+                    </motion.div>
+
+                    <CategoryNav activeCategory={category} setCategory={(cat) => {
+                        setCategory(cat);
+                        setFilters({ ...filters, categories: cat === 'All' ? [] : [cat] });
+                    }} />
+
+                    <div className="container">
+                        {filteredProducts.length === 0 ? (
+                            <div style={{ textAlign: 'center', padding: '40px 0', color: '#86868b' }}>No products found matching your filters.</div>
+                        ) : (
+                            <motion.div layout style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: 32 }}>
+                                <AnimatePresence>
+                                    {filteredProducts.map(product => <ProductCard key={product.id} product={product} onClick={onProductClick} currency={currency} fxRates={fxRates} />)}
+                                </AnimatePresence>
+                            </motion.div>
+                        )}
+
+                        {!isFiltering && (
+                            <>
+                                <ProductSection title="Best Selling" products={sections.bestSelling} onProductClick={onProductClick} currency={currency} fxRates={fxRates} />
+                                <ProductSection title="Trending Now" products={sections.trendingNow} onProductClick={onProductClick} currency={currency} fxRates={fxRates} />
+                                <ProductSection title="New Arrivals" products={sections.newArrivals} onProductClick={onProductClick} currency={currency} fxRates={fxRates} />
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+        const CategoriesPage = ({ setPage, setCategoryFilter }) => (
+            <div className="container" style={{ paddingTop: 120, paddingBottom: 80 }}>
+                <motion.h1 
+                    initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+                    className="text-shimmer-slow"
+                    style={{ fontSize: 40, fontWeight: 700, marginBottom: 60, textAlign: 'center' }}
+                >
+                    Browse Collections
+                </motion.h1>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 40 }}>
+                    {categoriesData.map((cat, index) => (
+                        <motion.div
+                            key={cat.name}
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ delay: index * 0.1 }}
+                            onClick={() => { setCategoryFilter(cat.name); setPage('shop'); window.scrollTo({top:0, behavior:'smooth'}); }}
+                            whileHover={{ y: -10 }}
+                            style={{ 
+                                height: 400, borderRadius: 24, overflow: 'hidden', 
+                                position: 'relative', cursor: 'pointer', boxShadow: '0 10px 30px rgba(0,0,0,0.1)'
+                            }}
+                        >
+                            <div style={{ 
+                                width: '100%', height: '100%', 
+                                backgroundImage: `url(${cat.image})`, 
+                                backgroundSize: 'cover', backgroundPosition: 'center',
+                                transition: 'transform 0.6s ease'
+                            }}
+                            />
+                            <div style={{ 
+                                position: 'absolute', inset: 0, background: 'linear-gradient(to top, rgba(0,0,0,0.6), transparent)',
+                                display: 'flex', alignItems: 'flex-end', padding: 32
+                            }}>
+                                <h2 style={{ color: '#fff', fontWeight: 600, fontSize: 28 }}>{cat.name}</h2>
+                            </div>
+                        </motion.div>
+                    ))}
+                </div>
+            </div>
+        );
+
+        const AboutPage = () => (
+            <div className="container" style={{ paddingTop: 140, maxWidth: 800, margin: '0 auto', textAlign: 'center' }}>
+                <h1 className="text-shimmer" style={{ marginBottom: 32 }}>The Art of Less.</h1>
+                <p className="about-text-luxury">
+                    Step into a digital sanctuary of curated opulence, where the noise of the "endless scroll" is replaced by a surgical selection of the world’s most coveted fashion, horology, and artisanal home decor. Unlike traditional marketplaces, we provide the "finest edit"—a hand-picked collection vetted for absolute authenticity and emotional resonance. Our commitment to excellence is reflected in our white-glove logistics, featuring express worldwide delivery in 2–4 days with secure, signature-required arrival for your absolute peace of mind. At SOLENNE, you are not merely a customer but a part of an elite community, enjoying personalized styling and "money-can't-buy" experiences that redefine the very art of living.
+                </p>
+            </div>
+        );
+
+        // --- APP ---
+        const App = () => {
+            const [page, setPage] = useState('shop');
+            const [activeProduct, setActiveProduct] = useState(null);
+            const [searchQuery, setSearchQuery] = useState('');
+            const [globalCategoryFilter, setGlobalCategoryFilter] = useState('All');
+            const [isFilterOpen, setIsFilterOpen] = useState(false);
+            const [shopifyProducts, setShopifyProducts] = useState([]);
+            const [loadingProducts, setLoadingProducts] = useState(true);
+            const [productNotFound, setProductNotFound] = useState(false);
+            
+            // CURRENCY STATE
+            const [currency, setCurrencyState] = useState('USD');
+            const [fxRates, setFXRates] = useState(null);
+            
+            // CART STATE
+            const [cart, setCart] = useState([]);
+            
+            const [filters, setFilters] = useState({
+                categories: [],
+                priceRange: 'All',
+                sort: 'Default'
+            });
+
+            // Initialize currency system on mount
+            useEffect(() => {
+                (async () => {
+                    console.log('🚀 Initializing currency system...');
+                    try {
+                        // Get user's currency preference
+                        const userCurrency = await CurrencySystem.getUserCurrency();
+                        setCurrencyState(userCurrency);
+
+                        // Fetch FX rates (will be cached)
+                        const rates = await CurrencySystem.getFXRates();
+                        setFXRates(rates);
+
+                        console.log(`💱 Currency initialized: ${userCurrency}`);
+                    } catch (error) {
+                        console.error('❌ Currency initialization error:', error);
+                        setCurrencyState('USD');
+                    }
+                })();
+                // Listen for currency changes triggered by cookie banner accept flow
+                const onCurrencyChanged = async (e) => {
+                    const newC = e?.detail || 'USD';
+                    console.log('🔔 currencyChanged event received:', newC);
+                    setCurrencyState(newC);
+                    try {
+                        const rates = await CurrencySystem.getFXRates();
+                        setFXRates(rates);
+                    } catch (err) {
+                        console.warn('Failed to refresh FX rates after currency change', err);
+                    }
+                };
+                // Guard window access
+                if (typeof window !== 'undefined') {
+                    window.addEventListener('currencyChanged', onCurrencyChanged);
+                    // Register a minimal global callback so handlers can invoke immediately
+                    // This is defensive: if an event is dispatched before the listener attaches,
+                    // the accept flow can call this directly to ensure immediate update.
+                    window.__currencyChange = onCurrencyChanged;
+                    return () => {
+                        window.removeEventListener('currencyChanged', onCurrencyChanged);
+                        try { delete window.__currencyChange; } catch (e) { window.__currencyChange = undefined; }
+                    };
+                }
+            }, []);
+
+            // Handle currency change
+            const handleCurrencyChange = async (newCurrency) => {
+                console.log(`💱 Currency changed: USD → ${newCurrency}`);
+                try {
+                    CurrencySystem.setCurrency(newCurrency);
+                    setCurrencyState(newCurrency);
+                    const rates = await CurrencySystem.getFXRates();
+                    setFXRates(rates);
+                } catch (e) {
+                    console.warn('Currency change handling error:', e);
+                    setCurrencyState(newCurrency);
+                }
+            };
+
+            // Determine if we're viewing a product page via URL
+            const getQueryParam = (param) => {
+                const params = new URLSearchParams(window.location.search);
+                return params.get(param);
+            };
+
+            // CART ACTIONS
+            const addToCart = (product, qty) => {
+                setCart(prevCart => {
+                    const existingItem = prevCart.find(item => item.id === product.id);
+                    if (existingItem) {
+                        return prevCart.map(item => 
+                            item.id === product.id ? { ...item, qty: item.qty + qty } : item
+                        );
+                    } else {
+                        return [...prevCart, { ...product, qty }];
+                    }
+                });
+            };
+
+            const updateQty = (id, newQty) => {
+                if (newQty < 1) return;
+                setCart(prevCart => 
+                    prevCart.map(item => 
+                        item.id === id ? { ...item, qty: newQty } : item
+                    )
+                );
+            };
+
+            const removeFromCart = (id) => {
+                setCart(prevCart => prevCart.filter(item => item.id !== id));
+            };
+
+            const cartCount = cart.reduce((acc, item) => acc + item.qty, 0);
+
+            // Fetch all products from Shopify on mount
+            useEffect(() => {
+                (async () => {
+                    setLoadingProducts(true);
+                    try {
+                        const data = await shopifyQuery(PRODUCTS_QUERY, { first: 100 });
+                        const mapped = (data?.products?.edges || []).map(({ node }) => mapShopifyProduct(node));
+                        
+                        // Auto-assign categories
+                        const categorized = CategorySystem.assignCategories(mapped);
+                        
+                        setShopifyProducts(categorized);
+                        console.log('✅ Shopify products loaded:', categorized.length, 'products with auto-assigned categories');
+                    } catch (err) {
+                        console.error('❌ Failed fetching Shopify products:', err);
+                        // Fallback to demo products with categories
+                        const categorized = CategorySystem.assignCategories(productsData);
+                        setShopifyProducts(categorized);
+                    } finally {
+                        setLoadingProducts(false);
+                    }
+                })();
+            }, []);
+
+            // Check for product handle in URL and fetch if present
+            useEffect(() => {
+                const handle = getQueryParam('handle');
+                if (handle) {
+                    (async () => {
+                        setProductNotFound(false);
+                        try {
+                            const data = await shopifyQuery(PRODUCT_BY_HANDLE_QUERY, { handle });
+                            if (data?.productByHandle) {
+                                setActiveProduct(mapShopifyProduct(data.productByHandle));
+                                setPage('product');
+                                window.scrollTo(0, 0);
+                            } else {
+                                setProductNotFound(true);
+                            }
+                        } catch (err) {
+                            console.error('❌ Product not found:', err);
+                            setProductNotFound(true);
+                        }
+                    })();
+                }
+            }, []);
+
+            // Navigation Handler
+            const handleProductClick = (product) => {
+                setActiveProduct(product);
+                setPage('product');
+                // Update URL with product handle
+                const newUrl = `${window.location.pathname}?handle=${product.handle}`;
+                window.history.pushState({ product }, product.name, newUrl);
+                window.scrollTo(0, 0);
+            };
+
+            return (
+                <div style={{ position: 'relative', minHeight: '100vh' }}>
+                    <BackgroundEffects />
+                    <CookieConsentBanner />
+                    
+                    <Header 
+                        setPage={setPage} 
+                        currentPage={page} 
+                        cartCount={cartCount} 
+                        setSearchQuery={setSearchQuery}
+                        setIsFilterOpen={setIsFilterOpen}
+                        currency={currency}
+                        onCurrencyChange={handleCurrencyChange}
+                    />
+
+                    <FilterPanel 
+                        isOpen={isFilterOpen} 
+                        onClose={() => setIsFilterOpen(false)} 
+                        filters={filters}
+                        setFilters={setFilters}
+                        categories={CategorySystem.getAvailableCategories()}
+                    />
+                    
+                    <main style={{ position: 'relative' }}>
+                        <AnimatePresence mode='wait'>
+                            <motion.div
+                                key={page}
+                                initial={{ opacity: 0, x: -10 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                exit={{ opacity: 0, x: 10 }}
+                                transition={{ duration: 0.4 }}
+                            >
+                                {page === 'shop' && <ShopPage searchQuery={searchQuery} filters={filters} setFilters={setFilters} globalCategoryFilter={globalCategoryFilter} onProductClick={handleProductClick} shopProducts={shopifyProducts} currency={currency} fxRates={fxRates} />}
+                                {page === 'categories' && <CategoriesPage setPage={setPage} setCategoryFilter={setGlobalCategoryFilter} />}
+                                {page === 'about' && <AboutPage />}
+                                {page === 'product' && <ProductDetailPage product={activeProduct} onBack={() => { setPage('shop'); setProductNotFound(false); window.history.pushState({}, '', window.location.pathname); }} addToCart={addToCart} notFound={productNotFound} currency={currency} fxRates={fxRates} />}
+                                {page === 'cart' && <CartPage cart={cart} updateQty={updateQty} removeFromCart={removeFromCart} setPage={setPage} currency={currency} fxRates={fxRates} />}
+                            </motion.div>
+                        </AnimatePresence>
+                    </main>
+                </div>
+            );
+        };
+
+        // Guard ReactDOM render
+        if (typeof document !== 'undefined' && typeof ReactDOM !== 'undefined') {
+            const rootElement = document.getElementById('root');
+            if (rootElement) {
+                const root = ReactDOM.createRoot(rootElement);
+                root.render(<App />);
+            } else {
+                console.error('❌ Root element not found');
+            }
+        }
+    </script>
+</body>
+</html>

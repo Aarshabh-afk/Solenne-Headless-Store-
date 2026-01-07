@@ -1,0 +1,19 @@
+[
+  {
+    "name": "Theme settings",
+    "settings": [
+      {
+        "type": "text",
+        "id": "shop_name",
+        "label": "Shop Name",
+        "default": "SOLENNE"
+      },
+      {
+        "type": "color",
+        "id": "primary_color",
+        "label": "Primary Color",
+        "default": "#1d1d1f"
+      }
+    ]
+  }
+]

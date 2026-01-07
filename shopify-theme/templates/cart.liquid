@@ -1,0 +1,64 @@
+{% layout 'theme' %}
+
+<div class="container cart-container">
+    {% if cart.item_count == 0 %}
+        <div class="empty-cart fade-in">
+            <h2 style="font-size: 24px; color: #1d1d1f; margin-bottom: 12px;">Your bag is empty</h2>
+            <p style="color: #86868b;">Discover our latest collections.</p>
+            <a href="{{ routes.root_url }}" class="cta-btn" style="margin-top: 32px; display: inline-block; width: auto; padding: 16px 32px; text-decoration: none; text-align: center;">
+                Start Shopping
+            </a>
+        </div>
+    {% else %}
+        <h1 style="font-size: 36px; font-weight: 700; margin-bottom: 40px;" class="fade-in">Your Bag</h1>
+
+        <div class="cart-grid">
+            <!-- Left: Items List -->
+            <div>
+                {% for item in cart.items %}
+                    <div class="cart-item fade-in" data-key="{{ item.key }}">
+                        {% if item.image %}
+                            <img src="{{ item.image | img_url: '200x200' }}" alt="{{ item.title }}" class="cart-item-img">
+                        {% else %}
+                            <div class="cart-item-img" style="display: flex; align-items: center; justify-content: center; color: #86868b;">No Image</div>
+                        {% endif %}
+                        <div class="cart-item-details">
+                            <div class="cart-item-title">{{ item.product.title }}</div>
+                            {% if item.variant.title != 'Default Title' %}
+                                <div class="cart-item-title" style="font-size: 14px; color: #86868b;">{{ item.variant.title }}</div>
+                            {% endif %}
+                            <div class="cart-item-price">{{ item.price | money }}</div>
+                            <div class="cart-controls">
+                                <button type="button" class="qty-btn qty-update" style="width: 28px; height: 28px; font-size: 14px;" data-key="{{ item.key }}" data-change="-1">-</button>
+                                <span class="qty-display" style="font-size: 14px; font-weight: 600; min-width: 20px; text-align: center;">{{ item.quantity }}</span>
+                                <button type="button" class="qty-btn qty-update" style="width: 28px; height: 28px; font-size: 14px;" data-key="{{ item.key }}" data-change="1">+</button>
+                            </div>
+                        </div>
+                        <button type="button" class="remove-btn cart-remove" data-key="{{ item.key }}">Remove</button>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right: Summary -->
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>{{ cart.total_price | money }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>Calculated at checkout</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total</span>
+                    <span>{{ cart.total_price | money }}</span>
+                </div>
+                <form action="{{ routes.cart_url }}" method="post">
+                    <button type="submit" name="checkout" class="cta-btn" style="margin-top: 24px;">
+                        Checkout
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% endif %}
+</div>

@@ -1,0 +1,98 @@
+{% layout 'theme' %}
+
+<div style="position: relative; min-height: 100vh;">
+    <div style="padding-top: 100px; padding-bottom: 100px;">
+        <div style="text-align: center; margin-bottom: 60px;" class="fade-in">
+            <h1 class="text-shimmer" style="font-size: 56px; font-weight: 700; letter-spacing: -1px; margin: 0;">SOLENNE</h1>
+            <p style="color: #86868b; margin-top: 16px; font-size: 18px;">Curated luxury for modern minimalist.</p>
+        </div>
+
+        {% render 'category-nav' %}
+
+        <div class="container">
+            {% paginate collections.all.products by 24 %}
+                {% assign filteredProducts = collections.all.products %}
+                
+                {% comment %} Apply category filter {% endcomment %}
+                {% if request.params.category %}
+                    {% assign categoryFilter = request.params.category %}
+                    {% assign filteredProducts = filteredProducts | where: 'type', categoryFilter %}
+                {% endif %}
+
+                {% comment %} Apply search filter {% endcomment %}
+                {% if request.params.q %}
+                    {% assign searchQuery = request.params.q | downcase %}
+                    {% assign tempProducts = blank | split: '' %}
+                    {% for product in filteredProducts %}
+                        {% assign productTitle = product.title | downcase %}
+                        {% if productTitle contains searchQuery %}
+                            {% assign tempProducts = tempProducts | push: product %}
+                        {% endif %}
+                    {% endfor %}
+                    {% assign filteredProducts = tempProducts %}
+                {% endif %}
+
+                {% if filteredProducts.size == 0 %}
+                    <div style="text-align: center; padding: 40px 0; color: #86868b;">No products found matching your filters.</div>
+                {% else %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px;" class="product-grid">
+                        {% for product in filteredProducts %}
+                            {% render 'product-card', product: product %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if paginate.pages > 1 %}
+                    <div style="margin-top: 60px; text-align: center;">
+                        {% if paginate.previous %}
+                            <a href="{{ paginate.previous.url }}" style="margin-right: 20px; color: #1d1d1f; text-decoration: none;">← Previous</a>
+                        {% endif %}
+                        <span style="color: #86868b;">Page {{ paginate.current_page }} of {{ paginate.pages }}</span>
+                        {% if paginate.next %}
+                            <a href="{{ paginate.next.url }}" style="margin-left: 20px; color: #1d1d1f; text-decoration: none;">Next →</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endpaginate %}
+
+            {% comment %} Featured sections when no filters active {% endcomment %}
+            {% unless request.params.category or request.params.q or request.params.filter %}
+                {% assign bestsellers = collections.all.products | where: 'tags', 'bestseller' | limit: 8 %}
+                {% if bestsellers.size > 0 %}
+                    <div style="margin-top: 80px;" class="slide-up">
+                        <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px; letter-spacing: -0.5px;">Best Selling</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px;">
+                            {% for product in bestsellers %}
+                                {% render 'product-card', product: product %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% assign trending = collections.all.products | where: 'tags', 'trending' | limit: 8 %}
+                {% if trending.size > 0 %}
+                    <div style="margin-top: 80px;" class="slide-up">
+                        <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px; letter-spacing: -0.5px;">Trending Now</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px;">
+                            {% for product in trending %}
+                                {% render 'product-card', product: product %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% assign newArrivals = collections.all.products | where: 'tags', 'new' | limit: 8 %}
+                {% if newArrivals.size > 0 %}
+                    <div style="margin-top: 80px;" class="slide-up">
+                        <h2 style="font-size: 24px; font-weight: 600; margin-bottom: 24px; letter-spacing: -0.5px;">New Arrivals</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px;">
+                            {% for product in newArrivals %}
+                                {% render 'product-card', product: product %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endunless %}
+        </div>
+    </div>
+</div>

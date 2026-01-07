@@ -1,0 +1,30 @@
+{% assign categories = 'All,Home,Fashion,Shoes,Bags,Watches' | split: ',' %}
+{% assign iconMap = 'squares-four,house,t-shirt,sneaker,handbag,clock' | split: ',' %}
+{% assign currentCategory = request.params.category | default: 'All' %}
+
+<div style="overflow-x: auto; padding: 20px 0; margin-bottom: 10px; display: flex; justify-content: center;">
+    <div style="display: flex; gap: 24px;">
+        {% for category in categories %}
+            {% assign icon = iconMap[forloop.index0] %}
+            {% assign categoryHandle = category | handleize %}
+            <a href="{% if category == 'All' %}{{ routes.root_url }}{% else %}{{ routes.root_url }}?category={{ categoryHandle }}{% endif %}" 
+               style="display: flex; flex-direction: column; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; color: inherit;"
+               class="category-nav-item"
+               data-category="{{ category }}">
+                <div style="width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.6); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.5); transition: all 0.3s ease;">
+                    <i class="ph ph-{{ icon }}" style="font-size: 28px; color: {% if currentCategory == category or currentCategory == categoryHandle %}#1d1d1f{% else %}#555{% endif %};"></i>
+                </div>
+                <span style="font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: {% if currentCategory == category or currentCategory == categoryHandle %}#1d1d1f{% else %}#86868b{% endif %};">{{ category }}</span>
+            </a>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .category-nav-item:hover {
+        transform: translateY(-5px);
+    }
+    .category-nav-item:hover > div {
+        box-shadow: 0 0 20px rgba(255, 255, 255, 0.6);
+    }
+</style>

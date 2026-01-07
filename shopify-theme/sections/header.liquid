@@ -1,0 +1,49 @@
+<header class="site-header glass-panel" style="position: fixed; top: 0; left: 0; width: 100%; height: 64px; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 0 40px;">
+    <a href="{{ routes.root_url }}" class="text-shimmer" style="cursor: pointer; font-size: 20px; font-weight: 700; text-decoration: none; color: inherit;">
+        SOLENNE
+    </a>
+
+    <nav style="display: flex; gap: 32px;">
+        <a href="{{ routes.root_url }}" style="background: none; border: none; font-size: 12px; font-weight: 600; text-transform: capitalize; color: {% if template.name == 'index' %}#1d1d1f{% else %}#86868b{% endif %}; cursor: pointer; letter-spacing: 0.5px; text-decoration: none;">
+            shop
+        </a>
+        <a href="{{ pages.categories.url | default: '/pages/categories' }}" style="background: none; border: none; font-size: 12px; font-weight: 600; text-transform: capitalize; color: {% if template.name == 'page' and page.handle == 'categories' %}#1d1d1f{% else %}#86868b{% endif %}; cursor: pointer; letter-spacing: 0.5px; text-decoration: none;">
+            categories
+        </a>
+        <a href="{{ pages.about.url | default: '/pages/about' }}" style="background: none; border: none; font-size: 12px; font-weight: 600; text-transform: capitalize; color: {% if template.name == 'page' and page.handle == 'about' %}#1d1d1f{% else %}#86868b{% endif %}; cursor: pointer; letter-spacing: 0.5px; text-decoration: none;">
+            about
+        </a>
+    </nav>
+
+    <div class="header-icons">
+        <!-- SEARCH ICON -->
+        <div class="header-icon search-icon">
+            <i class="ph ph-magnifying-glass"></i>
+        </div>
+
+        <!-- FILTER ICON -->
+        <div class="header-icon filter-icon">
+            <i class="ph ph-funnel"></i>
+        </div>
+
+        <!-- BAG ICON -->
+        <a href="{{ routes.cart_url }}" class="header-icon" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 8px;">
+            <i class="ph ph-shopping-bag"></i>
+            <span style="font-size: 12px; font-weight: 600;">Bag (<span class="cart-count">0</span>)</span>
+        </a>
+    </div>
+</header>
+
+{% render 'search-modal' %}
+{% render 'filter-panel' %}
+
+<style>
+    .site-header {
+        animation: slideDown 0.5s ease-out;
+    }
+    
+    @keyframes slideDown {
+        from { transform: translateY(-100%); }
+        to { transform: translateY(0); }
+    }
+</style>

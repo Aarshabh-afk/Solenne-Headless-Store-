@@ -1,0 +1,29 @@
+{
+  "general": {
+    "meta": {
+      "tags": "Tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to Cart",
+      "sold_out": "Sold Out",
+      "unavailable": "Unavailable"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Cart",
+      "remove": "Remove",
+      "note": "Order special instructions",
+      "subtotal": "Subtotal",
+      "shipping_at_checkout": "Shipping calculated at checkout",
+      "taxes_at_checkout": "Taxes calculated at checkout"
+    },
+    "empty": {
+      "title": "Your cart is empty",
+      "continue_shopping": "Continue shopping"
+    }
+  }
+}

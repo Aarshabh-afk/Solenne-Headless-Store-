@@ -1,0 +1,70 @@
+<div class="filter-panel" style="position: fixed; inset: 0; z-index: 1999; display: none; pointer-events: auto;">
+    <div class="filter-panel-backdrop" style="position: absolute; inset: 0;" onclick="this.closest('.filter-panel').classList.remove('active')"></div>
+    <div class="glass-overlay" style="position: absolute; top: 80px; right: 40px; width: 300px; padding: 24px; border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); pointer-events: auto; animation: slideInRight 0.3s ease-out;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 16px; font-weight: 600;">Refine</h3>
+            <button class="filter-close" style="cursor: pointer; background: none; border: none; padding: 0;">
+                <i class="ph ph-x" style="font-size: 20px;"></i>
+            </button>
+        </div>
+
+        <form action="{{ routes.root_url }}" method="get" id="filter-form">
+            <!-- Categories Checkboxes -->
+            <div style="margin-bottom: 24px;">
+                <label style="margin-bottom: 8px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; display: block;">Category</label>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    {% assign categories = 'Home,Fashion,Shoes,Bags,Watches' | split: ',' %}
+                    {% for cat in categories %}
+                        <label>
+                            <input type="checkbox" name="filter[category][]" value="{{ cat }}" {% if request.params.filter.category contains cat %}checked{% endif %}>
+                            {{ cat }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Price Radio -->
+            <div style="margin-bottom: 24px;">
+                <label style="margin-bottom: 8px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; display: block;">Price</label>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    {% assign price_ranges = 'All,Under $200,$200 - $400,Over $400' | split: ',' %}
+                    {% for range in price_ranges %}
+                        <label>
+                            <input type="radio" name="filter[price]" value="{{ range }}" {% if request.params.filter.price == range or forloop.first and request.params.filter.price == blank %}checked{% endif %}>
+                            {{ range }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Sort Radio -->
+            <div>
+                <label style="margin-bottom: 8px; font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1px; display: block;">Sort By</label>
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                    {% assign sort_options = 'Default,Low → High,High → Low' | split: ',' %}
+                    {% for sort in sort_options %}
+                        <label>
+                            <input type="radio" name="filter[sort]" value="{{ sort }}" {% if request.params.filter.sort == sort or forloop.first and request.params.filter.sort == blank %}checked{% endif %}>
+                            {{ sort }}
+                        </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <button type="submit" style="margin-top: 24px; width: 100%; padding: 12px; background: #1d1d1f; color: #fff; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+                Apply Filters
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .filter-panel.active {
+        display: block;
+    }
+    
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+</style>
